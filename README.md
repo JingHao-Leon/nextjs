@@ -85,6 +85,32 @@
 - [ ] 接入取得授权的完整词库（当前词书为 ECDICT 演示词库）
 - [ ] 学习统计与数据可视化
 
+## ❓ 常见问题（FAQ）
+
+**Q：词库数据从哪里来？一共有多少词？**
+
+词库由开源词典项目 [ECDICT](https://github.com/skywind3000/ECDICT) 按考试标签过滤生成，共 8 本词书、38,839 个词条，以 JSON 形式内置在 App bundle 中；首次切到某本词书时才从 Bundle 加载，且只缓存当前词书。每个词条包含拼写、音标与中文释义（例句字段为后续预留，当前为空）。
+
+**Q：复习是怎么排程的？**
+
+采用艾宾浩斯间隔重复：答对后按 0 / 1 / 2 / 4 / 7 / 15 / 30 天间隔安排下一次复习，答错则 10 分钟后重新出现；一路答对进入最后一档（30 天间隔）即标记为「已掌握」。出题时到期复习优先，之后按词库顺序补充新词。
+
+**Q：需要注册账号或联网吗？**
+
+都不需要。App 内的「登录」只是输入一个本地昵称（未登录时数据放在 guest 命名空间下），不同昵称的学习进度相互独立；美式发音由系统 `AVSpeechSynthesizer` 在设备端合成，背景视频与白噪音全部内置，无任何后端依赖与网络请求。
+
+**Q：支持哪些设备？**
+
+iPhone 与 iPad，需要 iOS 17.0 或更高版本（工程最低部署目标为 17.0，仅面向 iOS 真机与模拟器，暂无 macOS / Android 版本）。
+
+**Q：换一台设备或卸载重装，学习记录还在吗？**
+
+目前不在。所有进度仅保存在本机 `UserDefaults`，尚未接入 iCloud / CloudKit 同步（在 Roadmap 中）；卸载 App 或更换设备后数据不会跟随迁移。
+
+**Q：背景视频和白噪音是什么关系？**
+
+海面 / 教室背景的视频始终静音播放，白噪音开关控制 Bundle 内对应 mp3 的循环播放；短视频背景的白噪音开关控制的则是视频自身的音轨。在复习页上下滑动即可切换背景场景。
+
 ---
 
 ## English
@@ -100,6 +126,15 @@ Highlights:
 - All media assets are free for commercial use (Mixkit / Pixabay / Pexels licenses); see [docs/media-sources.md](docs/media-sources.md)
 
 This is a demonstrable local-first prototype. Multi-device sync (Sign in with Apple + CloudKit) and fully licensed word books are on the roadmap.
+
+## ⚠️ 局限与已知问题（Limitations）
+
+- **仅支持 iOS 17+**：基于 Observation（`@Observable`）等较新的系统 API，最低部署目标 iOS 17.0，无 Android / Web / macOS 版本。
+- **本地优先，暂无云同步**：昵称与学习记录仅存于本机 `UserDefaults`，删除 App 或更换设备后进度不可恢复、不可迁移；Sign in with Apple + CloudKit 同步尚在 Roadmap 中。
+- **词库为演示级数据**：词条来自 ECDICT 按考试标签过滤，含拼写 / 音标 / 中文释义；例句字段预留但当前为空，音标沿用 ECDICT 原始标注格式（非严格 IPA）。
+- **内置资源带来体积代价**：8 本词书 JSON（约 4.5 MB）与全部音视频素材（约 35 MB）直接打进 App bundle，不提供按需下载，安装包与仓库体积因此偏大。
+- **复习参数不可自定义**：艾宾浩斯间隔（0/1/2/4/7/15/30 天）、答错重试时间（10 分钟）与出题顺序均为代码内固定值，暂未开放每日新词量等设置项。
+- **素材规模与数据能力有限**：短视频背景共 9 段（meme / 纯爱 / 情感各 3 段）、白噪音 2 条，长时间使用会明显循环；学习数据暂不支持导出。
 
 ## 📄 License
 
